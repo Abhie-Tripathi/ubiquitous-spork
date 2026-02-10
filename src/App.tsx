@@ -158,10 +158,10 @@ function App() {
         canExport={polygons.length > 0}
       />
 
-      <div className="flex-1 flex overflow-hidden">
-        {/* Sidebar */}
-        <div className="w-[338px] border-r bg-card p-4 overflow-y-auto">
-          <div className="space-y-4">
+      <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
+        {/* Sidebar - Desktop */}
+        <div className="hidden md:block md:w-[338px] border-r bg-card overflow-y-auto">
+          <div className="p-4 space-y-4">
             <div>
               <h2 className="text-lg font-semibold mb-3">Polygons</h2>
               <PolygonList
@@ -175,8 +175,28 @@ function App() {
           </div>
         </div>
 
+        {/* Sidebar - Mobile Bottom Sheet */}
+        {polygons.length > 0 && (
+          <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card border-t shadow-2xl max-h-[40vh] overflow-y-auto">
+            <div className="p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold">
+                  Polygons ({polygons.length})
+                </h2>
+              </div>
+              <PolygonList
+                polygons={polygons}
+                selectedPolygonId={selectedPolygonId}
+                onSelectPolygon={setSelectedPolygonId}
+                onDeletePolygon={handleDeletePolygon}
+                onChangeClass={handleChangeClass}
+              />
+            </div>
+          </div>
+        )}
+
         {/* Canvas Area */}
-        <div className="flex-1 relative">
+        <div className="flex-1 relative mb-0 md:mb-0">
           <AnnotationCanvas
             imageUrl={imageUrl}
             polygons={polygons}

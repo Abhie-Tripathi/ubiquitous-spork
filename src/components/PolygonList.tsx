@@ -81,7 +81,7 @@ export function PolygonList({
                                     onChangeClass(polygon.id, parseInt(value) as 1 | 2 | 3);
                                 }}
                             >
-                                <SelectTrigger className="w-24 h-8 text-xs">
+                                <SelectTrigger className="w-28 h-8 text-xs">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
