@@ -1,8 +1,9 @@
 import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { Upload, Image as ImageIcon } from 'lucide-react';
+import { Upload, Image as ImageIcon, Sparkles } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { validateFile } from '@/utils/validation-utils';
 
 interface ImageUploaderProps {
@@ -30,6 +31,23 @@ export function ImageUploader({ onImageUpload }: ImageUploaderProps) {
         },
         [onImageUpload]
     );
+
+    const handleExampleImage = async () => {
+        try {
+            const response = await fetch('/example.jpg');
+            const blob = await response.blob();
+            const file = new File([blob], 'example.jpg', { type: 'image/jpeg' });
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                onImageUpload(file, reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        } catch (error) {
+            console.error('Failed to load example image:', error);
+            alert('Failed to load example image. Please try uploading your own image.');
+        }
+    };
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -84,6 +102,27 @@ export function ImageUploader({ onImageUpload }: ImageUploaderProps) {
                     </Alert>
                 </div>
             </Card>
+
+            {/* Example Image Button */}
+            <div className="mt-6 flex flex-col items-center gap-3">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <div className="h-px w-12 bg-border" />
+                    <span>or</span>
+                    <div className="h-px w-12 bg-border" />
+                </div>
+                <Button
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        handleExampleImage();
+                    }}
+                    variant="outline"
+                    size="lg"
+                    className="gap-2 hover:bg-primary/10 hover:border-primary transition-all"
+                >
+                    <Sparkles className="w-4 h-4" />
+                    Try Example Image
+                </Button>
+            </div>
         </div>
     );
 }
