@@ -172,6 +172,7 @@ function App() {
             selectedPolygonId={selectedPolygonId}
             onAddPoint={handleAddPoint}
             onSelectPolygon={setSelectedPolygonId}
+            stageRef={stageRef}
           />
 
           {/* Instructions Overlay */}
@@ -194,7 +195,7 @@ function App() {
       <ExportDialog
         open={exportDialogOpen}
         onOpenChange={setExportDialogOpen}
-        stageRef={stageRef as React.RefObject<Konva.Stage>}
+        stageRef={stageRef}
         annotationData={annotationData}
         imageName={imageFile?.name.replace(/\.[^/.]+$/, '') || 'image'}
       />

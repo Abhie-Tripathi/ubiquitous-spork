@@ -12,6 +12,7 @@ interface AnnotationCanvasProps {
     selectedPolygonId: string | null;
     onAddPoint: (point: Point) => void;
     onSelectPolygon: (id: string | null) => void;
+    stageRef?: React.RefObject<Konva.Stage | null>;
 }
 
 export function AnnotationCanvas({
@@ -22,11 +23,13 @@ export function AnnotationCanvas({
     selectedPolygonId,
     onAddPoint,
     onSelectPolygon,
+    stageRef,
 }: AnnotationCanvasProps) {
     const [image, setImage] = useState<HTMLImageElement | null>(null);
     const [dimensions, setDimensions] = useState({ width: 800, height: 600, scale: 1 });
     const containerRef = useRef<HTMLDivElement>(null);
-    const stageRef = useRef<Konva.Stage>(null);
+    const localStageRef = useRef<Konva.Stage>(null);
+    const activeStageRef = stageRef || localStageRef;
 
     // Load image
     useEffect(() => {
@@ -102,7 +105,7 @@ export function AnnotationCanvas({
     return (
         <div ref={containerRef} className="flex items-center justify-center h-full p-4">
             <Stage
-                ref={stageRef}
+                ref={activeStageRef}
                 width={dimensions.width}
                 height={dimensions.height}
                 scaleX={dimensions.scale}

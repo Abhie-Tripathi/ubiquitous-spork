@@ -14,7 +14,7 @@ import { exportAnnotatedImage, exportJSON } from '@/utils/export-utils';
 interface ExportDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    stageRef: React.RefObject<Konva.Stage>;
+    stageRef: React.RefObject<Konva.Stage | null>;
     annotationData: AnnotationData;
     imageName: string;
 }
