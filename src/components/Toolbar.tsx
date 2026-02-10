@@ -1,13 +1,7 @@
 import { Download, Trash2, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { CLASS_COLORS } from '@/utils/konva-utils';
 
 interface ToolbarProps {
@@ -32,79 +26,107 @@ export function Toolbar({
     canExport,
 }: ToolbarProps) {
     return (
-        <div className="flex items-center justify-between gap-4 p-4 bg-card border-b">
-            <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium">Class:</span>
-                    <Select
-                        value={selectedClass.toString()}
-                        onValueChange={(value) => onClassChange(parseInt(value) as 1 | 2 | 3)}
-                    >
-                        <SelectTrigger className="w-28">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="1">
-                                <div className="flex items-center gap-2">
-                                    <div
-                                        className="w-3 h-3 rounded-full"
-                                        style={{ backgroundColor: CLASS_COLORS[1] }}
-                                    />
-                                    Class 1
-                                </div>
-                            </SelectItem>
-                            <SelectItem value="2">
-                                <div className="flex items-center gap-2">
-                                    <div
-                                        className="w-3 h-3 rounded-full"
-                                        style={{ backgroundColor: CLASS_COLORS[2] }}
-                                    />
-                                    Class 2
-                                </div>
-                            </SelectItem>
-                            <SelectItem value="3">
-                                <div className="flex items-center gap-2">
-                                    <div
-                                        className="w-3 h-3 rounded-full"
-                                        style={{ backgroundColor: CLASS_COLORS[3] }}
-                                    />
-                                    Class 3
-                                </div>
-                            </SelectItem>
-                        </SelectContent>
-                    </Select>
+        <TooltipProvider>
+            <div className="flex items-center justify-between gap-4 p-4 bg-card border-b">
+                <div className="flex items-center gap-6">
+                    {/* Visual Class Selector */}
+                    <div className="flex items-center gap-3">
+                        <span className="text-sm font-medium">Class:</span>
+                        <div className="flex gap-2">
+                            {([1, 2, 3] as const).map((classNum) => (
+                                <Tooltip key={classNum}>
+                                    <TooltipTrigger asChild>
+                                        <button
+                                            onClick={() => onClassChange(classNum)}
+                                            className={`
+                                                relative flex items-center gap-2 px-3 py-2 rounded-lg border-2 transition-all
+                                                ${selectedClass === classNum
+                                                    ? 'border-primary bg-primary/10 shadow-md scale-105'
+                                                    : 'border-border hover:border-primary/50 hover:bg-accent'
+                                                }
+                                            `}
+                                        >
+                                            <div
+                                                className="w-4 h-4 rounded-full shadow-sm"
+                                                style={{ backgroundColor: CLASS_COLORS[classNum] }}
+                                            />
+                                            <span className="text-sm font-medium">{classNum}</span>
+                                            {selectedClass === classNum && (
+                                                <div className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full" />
+                                            )}
+                                        </button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Class {classNum}</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Status Badges */}
+                    <div className="flex items-center gap-2">
+                        <Badge variant={polygonCount >= 10 ? 'destructive' : 'secondary'}>
+                            {polygonCount}/10 Polygons
+                        </Badge>
+
+                        {activePointsCount > 0 && (
+                            <Badge variant="outline" className="animate-pulse">
+                                {activePointsCount} points (drawing...)
+                            </Badge>
+                        )}
+                    </div>
                 </div>
 
-                <Badge variant={polygonCount >= 10 ? 'destructive' : 'secondary'}>
-                    {polygonCount}/10 Polygons
-                </Badge>
+                {/* Action Buttons */}
+                <div className="flex items-center gap-2">
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={onUndoPoint}
+                                disabled={activePointsCount === 0}
+                            >
+                                <Undo2 className="h-4 w-4 mr-2" />
+                                Undo Point
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Remove last point (Ctrl+Z)</p>
+                        </TooltipContent>
+                    </Tooltip>
 
-                {activePointsCount > 0 && (
-                    <Badge variant="outline">{activePointsCount} points (drawing...)</Badge>
-                )}
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={onClearAll}
+                                disabled={polygonCount === 0}
+                            >
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                Clear All
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Delete all polygons</p>
+                        </TooltipContent>
+                    </Tooltip>
+
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button onClick={onExport} disabled={!canExport} size="sm">
+                                <Download className="h-4 w-4 mr-2" />
+                                Export
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Export annotations (Ctrl+E)</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </div>
             </div>
-
-            <div className="flex items-center gap-2">
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={onUndoPoint}
-                    disabled={activePointsCount === 0}
-                >
-                    <Undo2 className="h-4 w-4 mr-2" />
-                    Undo Point
-                </Button>
-
-                <Button variant="outline" size="sm" onClick={onClearAll} disabled={polygonCount === 0}>
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    Clear All
-                </Button>
-
-                <Button onClick={onExport} disabled={!canExport} size="sm">
-                    <Download className="h-4 w-4 mr-2" />
-                    Export
-                </Button>
-            </div>
-        </div>
+        </TooltipProvider>
     );
 }

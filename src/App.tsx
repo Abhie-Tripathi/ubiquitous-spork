@@ -7,6 +7,7 @@ import { Toolbar } from './components/Toolbar';
 import { ExportDialog } from './components/ExportDialog';
 import type { Polygon, Point, AnnotationData } from './types';
 import { validatePolygonCount, validatePolygon } from './utils/validation-utils';
+import Instructions from './components/Instructions';
 
 function App() {
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -17,6 +18,7 @@ function App() {
   const [selectedClass, setSelectedClass] = useState<1 | 2 | 3>(1);
   const [selectedPolygonId, setSelectedPolygonId] = useState<string | null>(null);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  const [isHoveringFirstPoint, setIsHoveringFirstPoint] = useState(false);
   const stageRef = useRef<Konva.Stage>(null);
 
   const handleImageUpload = (file: File, url: string) => {
@@ -107,6 +109,17 @@ function App() {
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+
+      // Export with Ctrl+E
+      if ((e.ctrlKey || e.metaKey) && e.key === 'e') {
+        e.preventDefault();
+        if (polygons.length > 0) {
+          handleExport();
+        }
+        return;
+      }
+
+      // Existing shortcuts
       if (e.key === 'Escape' && activePolygon.length > 0) {
         if (activePolygon.length >= 3) {
           handleCompletePolygon();
@@ -122,7 +135,7 @@ function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activePolygon, selectedPolygonId, handleCompletePolygon]);
+  }, [activePolygon, selectedPolygonId, polygons.length, handleCompletePolygon]);
 
   if (!imageUrl) {
     return (
@@ -172,19 +185,27 @@ function App() {
             selectedPolygonId={selectedPolygonId}
             onAddPoint={handleAddPoint}
             onSelectPolygon={setSelectedPolygonId}
+            onCompletePolygon={handleCompletePolygon}
             stageRef={stageRef}
+            onHoverFirstPoint={setIsHoveringFirstPoint}
           />
 
           {/* Instructions Overlay */}
-          {polygons.length === 0 && activePolygon.length === 0 && (
-            <div className="absolute bottom-8 left-1/2 -translate-x-1/2 bg-card/95 backdrop-blur-sm border rounded-lg p-4 shadow-lg max-w-md">
-              <h3 className="font-semibold mb-2">How to Annotate</h3>
-              <ul className="text-sm space-y-1 text-muted-foreground">
-                <li>• Click on the image to add points</li>
-                <li>• Press <kbd className="px-1 bg-muted rounded">Enter</kbd> or <kbd className="px-1 bg-muted rounded">Esc</kbd> to close polygon (min 3 points)</li>
-                <li>• Press <kbd className="px-1 bg-muted rounded">Delete</kbd> to remove selected polygon</li>
-                <li>• Select class before drawing</li>
-              </ul>
+          <Instructions polygons={polygons} activePolygon={activePolygon} />
+
+          {/* Completion Tooltip - shows when hovering near first point */}
+          {isHoveringFirstPoint && activePolygon.length >= 3 && (
+            <div className="absolute top-8 left-1/2 -translate-x-1/2 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg animate-bounce">
+              <p className="text-sm font-semibold">✓ Click to complete polygon!</p>
+            </div>
+          )}
+
+          {/* Active Drawing Hint */}
+          {activePolygon.length > 0 && activePolygon.length < 3 && (
+            <div className="absolute top-8 left-1/2 -translate-x-1/2 bg-card/95 backdrop-blur-sm border rounded-lg px-4 py-2 shadow-lg">
+              <p className="text-sm text-muted-foreground">
+                Add {3 - activePolygon.length} more point{3 - activePolygon.length > 1 ? 's' : ''} (minimum 3 required)
+              </p>
             </div>
           )}
         </div>

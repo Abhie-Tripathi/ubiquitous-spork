@@ -12,7 +12,9 @@ interface AnnotationCanvasProps {
     selectedPolygonId: string | null;
     onAddPoint: (point: Point) => void;
     onSelectPolygon: (id: string | null) => void;
+    onCompletePolygon?: () => void;
     stageRef?: React.RefObject<Konva.Stage | null>;
+    onHoverFirstPoint?: (isHovering: boolean) => void;
 }
 
 export function AnnotationCanvas({
@@ -23,7 +25,9 @@ export function AnnotationCanvas({
     selectedPolygonId,
     onAddPoint,
     onSelectPolygon,
+    onCompletePolygon,
     stageRef,
+    onHoverFirstPoint,
 }: AnnotationCanvasProps) {
     const [image, setImage] = useState<HTMLImageElement | null>(null);
     const [dimensions, setDimensions] = useState({ width: 800, height: 600, scale: 1 });
@@ -67,6 +71,8 @@ export function AnnotationCanvas({
         }
     }, [image]);
 
+    const [isHoveringFirstPoint, setIsHoveringFirstPoint] = useState(false);
+
     const handleStageClick = (e: Konva.KonvaEventObject<MouseEvent>) => {
         const stage = e.target.getStage();
         if (!stage) return;
@@ -90,7 +96,55 @@ export function AnnotationCanvas({
                 x: pos.x / dimensions.scale,
                 y: pos.y / dimensions.scale,
             };
+
+            // Check if clicking near first point to complete polygon
+            if (activePolygon.length >= 3) {
+                const firstPoint = activePolygon[0];
+                const distance = Math.sqrt(
+                    Math.pow(point.x - firstPoint.x, 2) + Math.pow(point.y - firstPoint.y, 2)
+                );
+
+                // If within 10 pixels of first point, complete the polygon
+                if (distance < 10 / dimensions.scale) {
+                    if (onCompletePolygon) {
+                        onCompletePolygon();
+                    }
+                    return;
+                }
+            }
+
             onAddPoint(point);
+        }
+    };
+
+    const handleMouseMove = (e: Konva.KonvaEventObject<MouseEvent>) => {
+        const stage = e.target.getStage();
+        if (!stage || activePolygon.length < 3) {
+            const wasHovering = isHoveringFirstPoint;
+            setIsHoveringFirstPoint(false);
+            if (wasHovering && onHoverFirstPoint) {
+                onHoverFirstPoint(false);
+            }
+            return;
+        }
+
+        const pos = stage.getPointerPosition();
+        if (pos) {
+            const point = {
+                x: pos.x / dimensions.scale,
+                y: pos.y / dimensions.scale,
+            };
+
+            const firstPoint = activePolygon[0];
+            const distance = Math.sqrt(
+                Math.pow(point.x - firstPoint.x, 2) + Math.pow(point.y - firstPoint.y, 2)
+            );
+
+            const isHovering = distance < 10 / dimensions.scale;
+            setIsHoveringFirstPoint(isHovering);
+            if (onHoverFirstPoint) {
+                onHoverFirstPoint(isHovering);
+            }
         }
     };
 
@@ -111,7 +165,8 @@ export function AnnotationCanvas({
                 scaleX={dimensions.scale}
                 scaleY={dimensions.scale}
                 onClick={handleStageClick}
-                className="bg-muted/20 rounded-lg shadow-lg"
+                onMouseMove={handleMouseMove}
+                className="bg-muted/20 rounded-lg shadow-lg cursor-crosshair"
             >
                 <Layer>
                     {/* Background Image */}
@@ -126,6 +181,22 @@ export function AnnotationCanvas({
                         />
                     ))}
 
+                    {/* Show points on selected polygon */}
+                    {selectedPolygonId && polygons.find(p => p.id === selectedPolygonId)?.points.map((point, idx) => (
+                        <Circle
+                            key={`selected-point-${idx}`}
+                            x={point.x}
+                            y={point.y}
+                            radius={5}
+                            fill="#ffffff"
+                            stroke="#3b82f6"
+                            strokeWidth={2}
+                            shadowColor="rgba(0, 0, 0, 0.5)"
+                            shadowBlur={4}
+                            shadowOffset={{ x: 0, y: 1 }}
+                        />
+                    ))}
+
                     {/* Active Polygon Preview */}
                     {activePolygon.length > 0 && (
                         <>
@@ -135,10 +206,13 @@ export function AnnotationCanvas({
                                     key={idx}
                                     x={point.x}
                                     y={point.y}
-                                    radius={4}
-                                    fill="#fff"
-                                    stroke={getActivePolygonProps(activePolygon, selectedClass).stroke}
-                                    strokeWidth={2}
+                                    radius={idx === 0 && isHoveringFirstPoint ? 8 : 5}
+                                    fill={idx === 0 && isHoveringFirstPoint ? "#10b981" : "#fff"}
+                                    stroke={idx === 0 && activePolygon.length >= 3 ? "#10b981" : getActivePolygonProps(activePolygon, selectedClass).stroke}
+                                    strokeWidth={idx === 0 && isHoveringFirstPoint ? 3 : 2}
+                                    shadowColor="rgba(0, 0, 0, 0.6)"
+                                    shadowBlur={idx === 0 && isHoveringFirstPoint ? 8 : 4}
+                                    shadowOffset={{ x: 0, y: 1 }}
                                 />
                             ))}
                         </>

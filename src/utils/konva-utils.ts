@@ -1,10 +1,10 @@
 import type { Polygon } from "@/types";
 
-// Class color mapping
+// Class color mapping - vibrant colors for better visibility
 export const CLASS_COLORS = {
   1: "#3b82f6", // Blue
   2: "#10b981", // Green
-  3: "#a855f7", // Purple
+  3: "#f59e0b", // Amber (changed from purple for better contrast)
 };
 
 export const getPolygonProps = (
@@ -15,11 +15,17 @@ export const getPolygonProps = (
 
   return {
     points: polygon.points.flatMap((p) => [p.x, p.y]),
-    stroke: color,
-    strokeWidth: isSelected ? 3 : 2,
-    fill: `${color}33`, // 20% opacity
+    stroke: isSelected ? "#ffffff" : color, // White stroke when selected for maximum visibility
+    strokeWidth: isSelected ? 4 : 3, // Thicker strokes for better visibility
+    fill: `${color}40`, // 25% opacity for better visibility
     closed: polygon.closed,
-    opacity: isSelected ? 1 : 0.8,
+    opacity: 1, // Full opacity always
+    shadowColor: "rgba(0, 0, 0, 0.5)", // Shadow for depth and visibility
+    shadowBlur: isSelected ? 12 : 8,
+    shadowOffset: { x: 0, y: 2 },
+    shadowOpacity: 0.8,
+    // Add a white outline for better contrast on dark images
+    shadowForStrokeEnabled: true,
   };
 };
 
@@ -32,10 +38,14 @@ export const getActivePolygonProps = (
   return {
     points: points.flatMap((p) => [p.x, p.y]),
     stroke: color,
-    strokeWidth: 2,
+    strokeWidth: 3, // Thicker for active drawing
     dash: [10, 5],
     closed: false,
-    opacity: 0.8,
+    opacity: 1,
+    shadowColor: "rgba(0, 0, 0, 0.6)",
+    shadowBlur: 10,
+    shadowOffset: { x: 0, y: 2 },
+    shadowOpacity: 0.8,
   };
 };
 

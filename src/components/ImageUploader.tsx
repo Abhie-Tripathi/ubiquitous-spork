@@ -75,7 +75,7 @@ export function ImageUploader({ onImageUpload }: ImageUploaderProps) {
                     <Alert className="max-w-md">
                         <AlertDescription className="text-sm">
                             <strong>Requirements:</strong>
-                            <ul className="mt-2 space-y-1 list-disc list-inside">
+                            <ul className="mt-2 space-y-1 list-disc list-inside text-left">
                                 <li>File format: .jpg or .jpeg only</li>
                                 <li>Maximum size: 10MB</li>
                                 <li>Up to 10 polygons per image</li>
