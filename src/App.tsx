@@ -175,7 +175,6 @@ function App() {
           </div>
         </div>
 
-        {/* Sidebar - Mobile Bottom Sheet */}
         {polygons.length > 0 && (
           <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card border-t shadow-2xl max-h-[40vh] overflow-y-auto">
             <div className="p-3 space-y-2">
@@ -195,7 +194,6 @@ function App() {
           </div>
         )}
 
-        {/* Canvas Area */}
         <div className="flex-1 relative mb-0 md:mb-0">
           <AnnotationCanvas
             imageUrl={imageUrl}
@@ -210,17 +208,14 @@ function App() {
             onHoverFirstPoint={setIsHoveringFirstPoint}
           />
 
-          {/* Instructions Overlay */}
           <Instructions polygons={polygons} activePolygon={activePolygon} />
 
-          {/* Completion Tooltip - shows when hovering near first point */}
           {isHoveringFirstPoint && activePolygon.length >= 3 && (
             <div className="absolute top-8 left-1/2 -translate-x-1/2 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg animate-bounce">
               <p className="text-sm font-semibold">✓ Click to complete polygon!</p>
             </div>
           )}
 
-          {/* Active Drawing Hint */}
           {activePolygon.length > 0 && activePolygon.length < 3 && (
             <div className="absolute top-8 left-1/2 -translate-x-1/2 bg-card/95 backdrop-blur-sm border rounded-lg px-4 py-2 shadow-lg">
               <p className="text-sm text-muted-foreground">

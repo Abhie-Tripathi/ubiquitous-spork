@@ -1,6 +1,6 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { Upload, Image as ImageIcon, Sparkles } from 'lucide-react';
+import { Upload, Image as ImageIcon, Sparkles, Loader2 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,8 @@ interface ImageUploaderProps {
 }
 
 export function ImageUploader({ onImageUpload }: ImageUploaderProps) {
+    const [isUploading, setIsUploading] = useState(false);
+
     const onDrop = useCallback(
         (acceptedFiles: File[]) => {
             if (acceptedFiles.length === 0) return;
@@ -23,9 +25,18 @@ export function ImageUploader({ onImageUpload }: ImageUploaderProps) {
                 return;
             }
 
+            setIsUploading(true);
             const reader = new FileReader();
             reader.onload = () => {
-                onImageUpload(file, reader.result as string);
+                // Simulate a slight delay to show the loading state
+                setTimeout(() => {
+                    onImageUpload(file, reader.result as string);
+                    setIsUploading(false);
+                }, 300);
+            };
+            reader.onerror = () => {
+                setIsUploading(false);
+                alert('Failed to read the image file. Please try again.');
             };
             reader.readAsDataURL(file);
         },
@@ -34,17 +45,26 @@ export function ImageUploader({ onImageUpload }: ImageUploaderProps) {
 
     const handleExampleImage = async () => {
         try {
+            setIsUploading(true);
             const response = await fetch('/example.jpg');
             const blob = await response.blob();
             const file = new File([blob], 'example.jpg', { type: 'image/jpeg' });
 
             const reader = new FileReader();
             reader.onload = () => {
-                onImageUpload(file, reader.result as string);
+                setTimeout(() => {
+                    onImageUpload(file, reader.result as string);
+                    setIsUploading(false);
+                }, 300);
+            };
+            reader.onerror = () => {
+                setIsUploading(false);
+                alert('Failed to read the example image. Please try again.');
             };
             reader.readAsDataURL(file);
         } catch (error) {
             console.error('Failed to load example image:', error);
+            setIsUploading(false);
             alert('Failed to load example image. Please try uploading your own image.');
         }
     };
@@ -59,16 +79,37 @@ export function ImageUploader({ onImageUpload }: ImageUploaderProps) {
     });
 
     return (
-        <div className="flex flex-col items-center justify-center h-full p-8">
+        <div className="flex flex-col items-center justify-center h-full p-8 relative">
+            {/* Loading Overlay */}
+            {isUploading && (
+                <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+                    <div className="flex flex-col items-center gap-4 bg-card/95 backdrop-blur-md border-2 border-primary/20 rounded-2xl p-8 shadow-2xl">
+                        <div className="relative">
+                            <div className="absolute inset-0 bg-primary/30 blur-2xl rounded-full animate-pulse" />
+                            <Loader2 className="w-16 h-16 text-primary animate-spin relative" />
+                        </div>
+                        <div className="text-center space-y-2">
+                            <h3 className="text-xl font-semibold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+                                Uploading...
+                            </h3>
+                            <p className="text-sm text-muted-foreground">
+                                Processing your image
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <Card
                 {...getRootProps()}
                 className={`
           w-full max-w-2xl p-12 border-2 border-dashed cursor-pointer
           transition-all duration-300 hover:border-primary hover:bg-accent/50
           ${isDragActive ? 'border-primary bg-accent/50 scale-105' : 'border-muted-foreground/25'}
+          ${isUploading ? 'pointer-events-none opacity-50' : ''}
         `}
             >
-                <input {...getInputProps()} />
+                <input {...getInputProps()} disabled={isUploading} />
                 <div className="flex flex-col items-center justify-center text-center space-y-4">
                     <div className="relative">
                         <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full" />
@@ -117,7 +158,8 @@ export function ImageUploader({ onImageUpload }: ImageUploaderProps) {
                     }}
                     variant="outline"
                     size="lg"
-                    className="gap-2 hover:bg-primary/10 hover:border-primary transition-all"
+                    disabled={isUploading}
+                    className="gap-2 hover:bg-primary/10 hover:border-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     <Sparkles className="w-4 h-4" />
                     Try Example Image
